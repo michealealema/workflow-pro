@@ -98,10 +98,10 @@ async function register(req, res) {
     try {
       await sendVerificationEmail(cleanEmail, token)
     } catch (emailError) {
-      console.error(
-        'Verification email sending failed:',
-        emailError.message
-      )
+      console.error('Verification email sending failed:', {
+        code: emailError?.code,
+        command: emailError?.command,
+      })
 
       return res.status(503).json({
         message:
