@@ -1,4 +1,4 @@
-const transporter = require('../config/email')
+const getResendClient = require('../config/email')
 
 async function sendVerificationEmail(email, token) {
   const frontendUrl =
@@ -7,11 +7,8 @@ async function sendVerificationEmail(email, token) {
   const verificationUrl =
     `${frontendUrl}/verify-email?token=${encodeURIComponent(token)}`
 
-  const info = await transporter.sendMail({
-    from: {
-      name: 'WorkFlow Pro',
-      address: process.env.SMTP_USER,
-    },
+  const { data, error } = await getResendClient().emails.send({
+    from: 'WorkFlow Pro <onboarding@resend.dev>',
     to: email,
     subject: 'Verify your WorkFlow Pro account',
     text: `Please verify your email by visiting: ${verificationUrl}`,
@@ -29,18 +26,16 @@ async function sendVerificationEmail(email, token) {
     `,
   })
 
-  console.log('Verification email delivery result:', {
-    messageId: info.messageId,
-    accepted: info.accepted,
-    rejected: info.rejected,
-    response: info.response,
-  })
-
-  if (info.rejected?.length || !info.accepted?.length) {
-    throw new Error('SMTP did not accept the verification recipient.')
+  if (error) {
+    console.error('Verification email delivery failed:', error.message)
+    throw new Error('Unable to send verification email.')
   }
 
-  return info
+  console.log('Verification email accepted:', {
+    id: data.id,
+  })
+
+  return data
 }
 
 module.exports = sendVerificationEmail
